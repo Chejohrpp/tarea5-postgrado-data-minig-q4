@@ -1,0 +1,112 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+```{r}
+library(readxl)
+```
+
+
+```{r}
+data <- read_excel("base-de-datos-violencia-intrafamiliar-ano-2024_v3.xlsx")
+```
+
+
+
+```{r}
+install.packages("rpart")
+install.packages("rpart.plot")
+```
+
+```{r}
+library(rpart)
+library(rpart.plot)
+```
+
+
+```{r}
+data$ciudad = ifelse(data$HEC_DEPTO==1, 1,0)
+unique(data$ciudad)
+data.frame(1:ncol())
+```
+
+```{r}
+tree <- rpart(ciudad ~ 
+                VIC_SEXO +
+                VIC_EDAD +
+                VIC_TRABAJA+
+                VIC_ESCOLARIDAD +
+                VIC_DEDICA,
+                data = data, method = "class"
+              )
+
+rpart.plot(tree, type = 2, extra = 0, under = TRUE, fallen.leaves = TRUE, box.palette = "BuGn",
+           main = "Ciudad o no", cex = 0.5)
+```
+```{r}
+person <- data.frame (
+  VIC_SEXO = c(2) ,
+  VIC_EDAD =  c(25) ,
+  VIC_TRABAJA = c(2),
+  VIC_DEDICA = c(2) ,
+  VIC_ALFAB = c(3),
+  VIC_ESCOLARIDAD = c(12),
+  VIC_EST_CIV = c(1),
+  VIC_NACIONAL = c(1),
+  VIC_GRUPET = c(2)
+)
+```
+
+
+```{r}
+result <- predict(tree, person, type = "prob")
+result
+```
+```{r}
+tree2 <- rpart(HEC_DEPTO ~ 
+                VIC_TRABAJA+
+                VIC_ALFAB +
+                 VIC_EST_CIV + 
+                 VIC_GRUPET + 
+                 VIC_NACIONAL +
+                VIC_ESCOLARIDAD,
+                data = data, method = "class"
+              )
+
+rpart.plot(tree2, type = 2, extra = 0, under = TRUE, fallen.leaves = TRUE, box.palette = "BuGn",
+           main = "Ciudad o no", cex = 0.5)
+```
+```{r}
+result <- predict(tree2, person, type = "class")
+result
+```
+
+```{r}
+tree3 <- rpart(VIC_ALFAB ~ 
+                AGR_EDAD+
+                AGR_ALFAB +
+                 AGR_ESCOLARIDAD + 
+                 AGR_EST_CIV + 
+                 AGR_GURPET +
+                AGR_TRABAJA,
+                data = data, method = "class"
+              )
+
+rpart.plot(tree3, type = 2, extra = 0, under = TRUE, fallen.leaves = TRUE, box.palette = "BuGn",
+           main = "Ciudad o no", cex = 0.5)
+```
+
+```{r}
+agr_person <- data.frame (
+  AGR_EDAD = c(24) ,
+  AGR_ALFAB =  c(1) ,
+  AGR_ESCOLARIDAD = c(55),
+  AGR_EST_CIV = c(1) ,
+  AGR_GURPET = c(9),
+  AGR_TRABAJA = c(1)
+)
+result <- predict(tree3, agr_person, type = "class")
+result
+```
+que pasa si hacemos al reves, avergiuar la alfabetizacion dependiendo de los perfiles de las victimas
